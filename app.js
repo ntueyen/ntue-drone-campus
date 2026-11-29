@@ -126,8 +126,12 @@ function entrancePhoto(x,z,width,height,path){box(x,height/2,z,width,height,.45,
 let libFront=frontage('圖書館',-17,108,41,25,28,6,brickVariant('#e5b5a6'));
 entrancePhoto(-17,libFront-.45,23,9,'./assets/library-entrance.jpg');
 box(-17,9.2,libFront-.55,24,.65,1,facadeStone);
+function facadePhoto(x,z,w,h,path){const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),photoMaterial(path));face.rotation.y=Math.PI;face.position.set(x,h/2,z);scene.add(face)}
+facadePhoto(-17,libFront-1,40,28,'./assets/library-facade.jpg');
+facadePhoto(-62,audioFront-1,35,20,'./assets/audiovisual-facade.jpg');
 let duxingFront=frontage('篤行樓',65,160,42,27,30,6,brickVariant('#edc0b2'));
 entrancePhoto(65,duxingFront-.45,15,8,'./assets/duxing-entrance.jpg');
+facadePhoto(65,duxingFront-1,41,30,'./assets/duxing-facade.jpg');
 let adminFront=frontage('行政大樓',-17,165,40,25,30,6,brickVariant('#daa99d'));
 box(-17,4.5,adminFront-.3,25,9,.65,facadeStone);archedOpening(-17,adminFront-.7,0,15,7,facadeFrame);
 box(-17,9.2,adminFront-.55,26,.6,1,facadeStone);
@@ -180,16 +184,25 @@ building('文薈樓',-176,165,34,25,22,brickVariant('#d9ab98'));
 building('第一宿舍',-175,100,25,30,22,brickVariant('#d8b3a0'));
 building('第二宿舍',-176,18,25,29,22,brickVariant('#d4aa96'));
 building('藝術館',-178,-36,27,28,22,brickVariant('#d4ac9e'));
+const artFacade=new THREE.Mesh(new THREE.PlaneGeometry(27,22),photoMaterial('./assets/art-facade.jpg'));artFacade.position.set(-164.35,11,-36);artFacade.rotation.y=Math.PI/2;scene.add(artFacade);
 box(-76,11,215,6,22,6,gateBrick);box(-76,23,215,8,2,8,gateStone);label('鐘樓',-76,28,215);obstacles.push({x:-76,z:215,w:6,d:6,h:24});
 plane(-52,207,32,27,material('#c4b6a2'),.025);label('阿波羅廣場',-52,6,207);
+// Sakura Plaza parking between Duxing Building and the auditorium.
+plane(65,101,43,72,material('#858b85'),.035);
+for(const side of [-1,1])for(let z=72;z<=128;z+=8){box(65+side*16,.12,z,8,.08,.15,material('#e9e9d9'));const car=box(65+side*16,.85,z+3,5,1.5,3.3,material((Math.round(z/8)+side)%2?'#aeb7b5':'#536b74'));box(car.position.x,1.7,z+3,2.8,.75,2.8,material('#6b858b'));obstacles.push({x:car.position.x,z:z+3,w:5,d:3.3,h:2.2})}
+for(let z=70;z<=132;z+=9)box(65,.13,z,.16,.1,4,material('#e9e9d9'));
+for(const [x,z] of [[45,67],[85,67],[45,135],[85,135]]){tree(x,z,.7);for(const [dx,dy,dz] of [[0,7,0],[-1,6,1],[1,6,-1]]){const flower=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),material('#e5b9bc'));flower.position.set(x+dx,dy,z+dz);scene.add(flower)}}
+label('櫻花廣場停車場',65,7,101);
 // Entrance markers use the same visual language and proximity interaction as existing halls.
 function entranceMarker(name, point){const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6,48),new THREE.MeshBasicMaterial({color:'#f7d782',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(point.x,.16,point.z);scene.add(ring);const beacon=new THREE.Mesh(new THREE.TorusGeometry(2.7,.12,8,36),new THREE.MeshBasicMaterial({color:'#ffe69a'}));beacon.position.set(point.x,8,point.z);scene.add(beacon);label(name+'入口',point.x,13,point.z)}
 const libraryTarget={x:-17,z:80,r:10},scienceTarget={x:-75,z:140,r:10};
 entranceMarker('圖書館',libraryTarget);entranceMarker('科學館',scienceTarget);
+const audioTarget={x:-62,z:80,r:9},duxingTarget={x:65,z:136,r:8},artTarget={x:-154,z:-36,r:9},zhishanTarget={x:-133,z:140,r:9};
+for(const [name,point] of [['視聽館',audioTarget],['篤行樓',duxingTarget],['藝術館',artTarget],['至善樓',zhishanTarget]])entranceMarker(name,point);
 // The university map puts north at the bottom. Rotate the outdoor model as a
 // unit so that north is up on our map and headings follow compass convention.
 const campusRoot=new THREE.Group();for(const object of [...scene.children])campusRoot.add(object);scene.add(campusRoot);campusRoot.rotation.y=Math.PI;
-for(const b of obstacles){b.x=-b.x;b.z=-b.z}for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget]){point.x=-point.x;point.z=-point.z}
+for(const b of obstacles){b.x=-b.x;b.z=-b.z}for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget,audioTarget,duxingTarget,artTarget,zhishanTarget]){point.x=-point.x;point.z=-point.z}
 const drone=new THREE.Group();scene.add(drone);
 const bodyMat=material('#e6ede2'), darkMat=material('#223e43'), propMat=material('#273b41');
 box(0,0,0,3.3,.8,3.5,bodyMat,drone);box(0,-.15,-1.3,1.2,.55,.7,darkMat,drone);
@@ -297,6 +310,25 @@ function makePracticeHall(kind){
   for(const x of [-11,11])for(const z of [-25,0,25])addSolid(x,z,2.6,2.6,16,orange);
   for(const x of [-19,19])for(const z of [-22,-8,6,20]){addSolid(x,z,3,9,5,wood);for(let y=1;y<5;y+=1.2)for(let k=-3;k<=3;k++)box(x+(x<0?1.55:-1.55),y,z+k,0.12,.8,.65,books[(k+3)%4],room)}
   box(0,4,-40.4,16,7,.2,glass,room);box(0,10,-40.3,22,1,.3,orange,room);
+ }else if(kind==='audio'){
+  const wood=material('#b99772'),screen=material('#344f55'),seat=material('#487b85');
+  // A computer classroom inspired by the F-building tour, with a clear central aisle.
+  box(0,9,-40.4,22,9,.3,material('#eaece6'),room);box(0,9,-40.1,14,6,.2,screen,room);
+  for(const x of [-16,16])for(const z of [-26,-14,-2,10,22]){addSolid(x,z,8,4,2.8,wood);for(const dx of [-2.5,0,2.5]){box(x+dx,4,z-1,1.8,2,.3,screen,room);box(x+dx,1.8,z+3,1.8,1.8,1.5,seat,room)}}
+ }else if(kind==='duxing'){
+  const grey=material('#afa99d'),rail=material('#536e70'),red=material('#af6e5f');
+  for(const x of [-15,15])for(const z of [-22,0,22])addSolid(x,z,3,3,16,grey);
+  for(const side of [-1,1]){box(side*24.4,4,0,.2,5,80,red,room);box(side*20,7,0,9,.5,78,grey,room);box(side*15.5,8,0,.2,1.7,78,rail,room)}
+  box(0,6,-40.3,22,10,.2,glass,room);
+ }else if(kind==='art'){
+  const seat=material('#43838a'),wood=material('#c4aa7e'),panel=material('#7b5b50');
+  for(const side of [-1,1])box(side*24.4,5,0,.2,7,80,panel,room);
+  for(let z=-20;z<=16;z+=9)for(const x of [-17,-11,11,17]){addSolid(x,z,4,3.5,3.4,seat);box(x,2.6,z-2.2,5,.3,1.1,wood,room)}
+  box(0,1,-33,26,2,6,wood,room);box(0,9,-40.3,18,8,.2,material('#e7e9e2'),room);
+ }else if(kind==='zhishan'){
+  const red=material('#ad6c5e'),stone=material('#c1bbb0');
+  for(const side of [-1,1]){box(side*24.4,5,0,.2,7,80,red,room);for(const z of [-25,0,25])addSolid(side*14,z,2.8,2.8,16,stone)}
+  box(0,5,-40.4,20,9,.3,glass,room);box(0,10,-40.2,24,.7,.4,red,room);
  }else{
   const brickBand=material('#b76b5b'),table=material('#a99177');
   for(const side of [-1,1]){box(side*24.5,4,0,.2,5,80,brickBand,room);for(let z=-24;z<=24;z+=16)addSolid(side*18,z,3,7,4,table)}
@@ -305,9 +337,9 @@ function makePracticeHall(kind){
  }
  return {room,solid};
 }
-const libraryHall=makePracticeHall('library'),scienceHall=makePracticeHall('science');
+const libraryHall=makePracticeHall('library'),scienceHall=makePracticeHall('science'),audioHall=makePracticeHall('audio'),duxingHall=makePracticeHall('duxing'),artHall=makePracticeHall('art'),zhishanHall=makePracticeHall('zhishan');
 const hallStart={x:0,y:4.5,z:23,yaw:0};
-const visitPoints=[{world:'indoor',name:'泳健館',target,scene:indoor,start:indoorStart,pano:true},{world:'gym',name:'體育館',target:gymTarget,scene:gymIndoor,start:gymStart,pano:true},{world:'student',name:'學生活動中心',target:studentTarget,scene:studentIndoor,start:studentStart},{world:'library',name:'圖書館',target:libraryTarget,scene:libraryHall.room,start:hallStart,solid:libraryHall.solid},{world:'science',name:'科學館',target:scienceTarget,scene:scienceHall.room,start:hallStart,solid:scienceHall.solid}];
+const visitPoints=[{world:'indoor',name:'泳健館',target,scene:indoor,start:indoorStart,pano:true},{world:'gym',name:'體育館',target:gymTarget,scene:gymIndoor,start:gymStart,pano:true},{world:'student',name:'學生活動中心',target:studentTarget,scene:studentIndoor,start:studentStart},{world:'library',name:'圖書館',target:libraryTarget,scene:libraryHall.room,start:hallStart,solid:libraryHall.solid},{world:'science',name:'科學館',target:scienceTarget,scene:scienceHall.room,start:hallStart,solid:scienceHall.solid},{world:'audio',name:'視聽館',target:audioTarget,scene:audioHall.room,start:hallStart,solid:audioHall.solid},{world:'duxing',name:'篤行樓',target:duxingTarget,scene:duxingHall.room,start:hallStart,solid:duxingHall.solid},{world:'art',name:'藝術館（藝設）',target:artTarget,scene:artHall.room,start:hallStart,solid:artHall.solid},{world:'zhishan',name:'至善樓',target:zhishanTarget,scene:zhishanHall.room,start:hallStart,solid:zhishanHall.solid}];
 function nearbyVisit(){return state.world==='outdoor'?visitPoints.find(v=>Math.hypot(state.x-v.target.x,state.z-v.target.z)<v.target.r):null}
 const start={x:17,y:5,z:-238,yaw:Math.PI};const state={...start,vx:0,vy:0,vz:0,view:'chase',paused:true,pano:false,world:'outdoor'};
 let outdoorPosition=null;
@@ -361,11 +393,11 @@ window.addEventListener('blur',()=>{if(!state.paused&&!state.pano){clearControls
 function blocked(x,y,z){return obstacles.some(b=>y<b.h+1.5&&Math.abs(x-b.x)<b.w/2+1.5&&Math.abs(z-b.z)<b.d/2+1.5)}
 const map=$('map').getContext('2d');
 function drawMap(){map.clearRect(0,0,200,190);map.fillStyle='#3b655e';map.fillRect(0,0,200,190);
- if(state.world!=='outdoor'){map.fillStyle='#d0d9cc';map.fillRect(42,12,116,166);map.fillStyle=state.world==='gym'?'#c88f5b':state.world==='student'?'#d5bd9c':state.world==='library'?'#d5b790':state.world==='science'?'#c9c5b7':'#428fb0';map.fillRect(75,42,50,106);map.strokeStyle='#dbf2f5';if(state.world==='indoor'){for(let x=83;x<125;x+=8){map.beginPath();map.moveTo(x,42);map.lineTo(x,148);map.stroke()}}else if(state.world==='gym'){map.strokeRect(80,47,40,96);map.beginPath();map.moveTo(80,95);map.lineTo(120,95);map.arc(100,95,9,0,Math.PI*2);map.stroke()}else if(state.world==='student'){map.fillStyle='#98756b';for(const pillar of studentPillars){map.beginPath();map.arc(100+pillar.x*2.2,95+pillar.z*2,3,0,Math.PI*2);map.fill()}}else{const place=visitPoints.find(v=>v.world===state.world);map.fillStyle='#a17863';for(const b of place?.solid||[])map.fillRect(100+(b.x-b.w/2)*2.2,95+(b.z-b.d/2)*2,b.w*2.2,b.d*2)}let x=100+state.x*2.2,z=95+state.z*2;map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore();return}
+ if(state.world!=='outdoor'){map.fillStyle='#d0d9cc';map.fillRect(42,12,116,166);map.fillStyle=state.world==='gym'?'#c88f5b':state.world==='student'?'#d5bd9c':state.world==='library'?'#d5b790':state.world==='indoor'?'#428fb0':'#c9c5b7';map.fillRect(75,42,50,106);map.strokeStyle='#dbf2f5';if(state.world==='indoor'){for(let x=83;x<125;x+=8){map.beginPath();map.moveTo(x,42);map.lineTo(x,148);map.stroke()}}else if(state.world==='gym'){map.strokeRect(80,47,40,96);map.beginPath();map.moveTo(80,95);map.lineTo(120,95);map.arc(100,95,9,0,Math.PI*2);map.stroke()}else if(state.world==='student'){map.fillStyle='#98756b';for(const pillar of studentPillars){map.beginPath();map.arc(100+pillar.x*2.2,95+pillar.z*2,3,0,Math.PI*2);map.fill()}}else{const place=visitPoints.find(v=>v.world===state.world);map.fillStyle='#a17863';for(const b of place?.solid||[])map.fillRect(100+(b.x-b.w/2)*2.2,95+(b.z-b.d/2)*2,b.w*2.2,b.d*2)}let x=100+state.x*2.2,z=95+state.z*2;map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore();return}
  const scale=.33,p=(x,z)=>[100+x*scale,110+z*scale];
   let [fx,fz]=p(8,0);map.fillStyle='#bd755d';map.beginPath();map.roundRect(fx-14,fz-22,28,44,14);map.fill();map.fillStyle='#87a670';map.beginPath();map.roundRect(fx-10,fz-18,20,36,10);map.fill();
   map.fillStyle='#a9b9a4';for(const b of obstacles){let[x,z]=p(b.x,b.z);map.fillRect(x-b.w*scale/2,z-b.d*scale/2,b.w*scale,b.d*scale)}
-  for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget]){let [tx,tz]=p(point.x,point.z);map.fillStyle='#ffcd79';map.beginPath();map.arc(tx,tz,4,0,7);map.fill()}let [x,z]=p(state.x,state.z);map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore()}
+  for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget,audioTarget,duxingTarget,artTarget,zhishanTarget]){let [tx,tz]=p(point.x,point.z);map.fillStyle='#ffcd79';map.beginPath();map.arc(tx,tz,4,0,7);map.fill()}let [x,z]=p(state.x,state.z);map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore()}
 let last=performance.now();const look=new THREE.Vector3(),cameraGoal=new THREE.Vector3(),tagWorldPosition=new THREE.Vector3();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;
  const controls=combineInputs(sticks,keyboardValues(),padValues());
