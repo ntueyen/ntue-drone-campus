@@ -17,7 +17,7 @@ const material = (c, more={}) => new THREE.MeshStandardMaterial({color:c, roughn
 const grass = material('#83a86c'), concrete = material('#c8c6af'), brick = material('#ab6e55'), windowMat = material('#507783'), roofMat=material('#dbd6c0');
 function box(x,y,z,w,h,d,mat,group=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);group.add(o);return o;}
 function plane(x,z,w,d,mat,y=.05){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m;}
-plane(0,0,500,500,grass,-.1);
+plane(0,0,620,620,grass,-.1);
 plane(0,45,380,360,material('#b6ba99'),-.04);
 // The north-south athletics field and its running lanes are one lightweight canvas texture.
 const trackCanvas=document.createElement('canvas');trackCanvas.width=1024;trackCanvas.height=1536;const tc=trackCanvas.getContext('2d');
@@ -158,10 +158,38 @@ const gymTarget={x:-64,z:-42,r:10};const gymRing=new THREE.Mesh(new THREE.RingGe
 const gymBeacon=new THREE.Mesh(new THREE.TorusGeometry(2.7,.12,8,36),new THREE.MeshBasicMaterial({color:'#ffe69a'}));gymBeacon.position.set(gymTarget.x,8,gymTarget.z);scene.add(gymBeacon);label('體育館入口',gymTarget.x,13,gymTarget.z);
 const studentTarget={x:studentX+23,z:studentZ,r:9};const studentRing=new THREE.Mesh(new THREE.RingGeometry(5.5,6,64),new THREE.MeshBasicMaterial({color:'#f7d782',side:THREE.DoubleSide}));studentRing.rotation.x=-Math.PI/2;studentRing.position.set(studentTarget.x,.16,studentTarget.z);scene.add(studentRing);
 const studentBeacon=new THREE.Mesh(new THREE.TorusGeometry(2.7,.12,8,36),new THREE.MeshBasicMaterial({color:'#ffe69a'}));studentBeacon.position.set(studentTarget.x,8,studentTarget.z);scene.add(studentBeacon);label('學生活動中心入口',studentTarget.x,13,studentTarget.z);
+// Main entrance and additional landmarks. Coordinates here are in the pre-rotation map.
+// The gate is a fly-through structure inspired by the entrance panorama.
+const roadMat=material('#999d96'), gateBrick=brickVariant('#dcab9c'), gateStone=material('#aaa9a1');
+plane(-17,205,34,110,roadMat,.01);
+for(const x of [-205,205])plane(x,0,18,475,roadMat,.012);
+for(const z of [-135,235])plane(0,z,420,18,roadMat,.012);
+const gateZ=220, gateX=-17;
+for(const x of [gateX-18,gateX+18]){box(x,6,gateZ,7,12,6,gateStone);box(x,10.5,gateZ,10,3,7,gateStone);obstacles.push({x,z:gateZ,w:7,d:6,h:12})}
+box(gateX,16,gateZ,49,8,6,gateBrick);box(gateX,20.2,gateZ,51,1,7,gateStone);
+for(const x of [gateX-26,gateX+26])box(x,8,gateZ,6,16,6,gateBrick);
+const arch=new THREE.Mesh(new THREE.RingGeometry(13,14.1,40,1,0,Math.PI),new THREE.MeshBasicMaterial({color:'#b7b8b0',side:THREE.DoubleSide}));arch.position.set(gateX,9,gateZ+3.1);scene.add(arch);
+const gateSign=document.createElement('canvas');gateSign.width=1024;gateSign.height=128;const gs=gateSign.getContext('2d');gs.fillStyle='#754e44';gs.fillRect(0,0,1024,128);gs.textAlign='center';gs.fillStyle='#f6df9d';gs.font='bold 60px sans-serif';gs.fillText('國立臺北教育大學',512,65);gs.font='24px sans-serif';gs.fillText('National Taipei University of Education',512,105);
+const gateSignTex=new THREE.CanvasTexture(gateSign);gateSignTex.colorSpace=THREE.SRGBColorSpace;
+const gateSignMesh=new THREE.Mesh(new THREE.PlaneGeometry(38,4.8),new THREE.MeshBasicMaterial({map:gateSignTex,side:THREE.DoubleSide}));gateSignMesh.position.set(gateX,16.2,gateZ+3.1);scene.add(gateSignMesh);label('校門',gateX,25,gateZ);
+// Approximate additional campus landmarks, following the official campus guide.
+building('北師美術館',100,218,50,24,19,brickVariant('#e1b6aa'));
+building('芳蘭樓',-120,211,38,24,23,brickVariant('#e6b6a5'));
+building('至善樓',-133,165,38,25,24,brickVariant('#d8a699'));
+building('文薈樓',-176,165,34,25,22,brickVariant('#d9ab98'));
+building('第一宿舍',-175,100,25,30,22,brickVariant('#d8b3a0'));
+building('第二宿舍',-176,18,25,29,22,brickVariant('#d4aa96'));
+building('藝術館',-178,-36,27,28,22,brickVariant('#d4ac9e'));
+box(-76,11,215,6,22,6,gateBrick);box(-76,23,215,8,2,8,gateStone);label('鐘樓',-76,28,215);obstacles.push({x:-76,z:215,w:6,d:6,h:24});
+plane(-52,207,32,27,material('#c4b6a2'),.025);label('阿波羅廣場',-52,6,207);
+// Entrance markers use the same visual language and proximity interaction as existing halls.
+function entranceMarker(name, point){const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6,48),new THREE.MeshBasicMaterial({color:'#f7d782',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(point.x,.16,point.z);scene.add(ring);const beacon=new THREE.Mesh(new THREE.TorusGeometry(2.7,.12,8,36),new THREE.MeshBasicMaterial({color:'#ffe69a'}));beacon.position.set(point.x,8,point.z);scene.add(beacon);label(name+'入口',point.x,13,point.z)}
+const libraryTarget={x:-17,z:80,r:10},scienceTarget={x:-75,z:140,r:10};
+entranceMarker('圖書館',libraryTarget);entranceMarker('科學館',scienceTarget);
 // The university map puts north at the bottom. Rotate the outdoor model as a
 // unit so that north is up on our map and headings follow compass convention.
 const campusRoot=new THREE.Group();for(const object of [...scene.children])campusRoot.add(object);scene.add(campusRoot);campusRoot.rotation.y=Math.PI;
-for(const b of obstacles){b.x=-b.x;b.z=-b.z}for(const point of [target,gymTarget,studentTarget]){point.x=-point.x;point.z=-point.z}
+for(const b of obstacles){b.x=-b.x;b.z=-b.z}for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget]){point.x=-point.x;point.z=-point.z}
 const drone=new THREE.Group();scene.add(drone);
 const bodyMat=material('#e6ede2'), darkMat=material('#223e43'), propMat=material('#273b41');
 box(0,0,0,3.3,.8,3.5,bodyMat,drone);box(0,-.15,-1.3,1.2,.55,.7,darkMat,drone);
@@ -254,7 +282,34 @@ box(-22,3.4,-6,5,.4,34,lobbyWall,studentIndoor);box(-19.5,4.3,-6,.12,.12,34,lobb
 const indoorStart={x:0,y:4.5,z:23,yaw:0};
 const gymStart={x:0,y:5,z:22,yaw:0};
 const studentStart={x:0,y:4.5,z:23,yaw:0};
-const start={x:0,y:5,z:-38,yaw:Math.PI};const state={...start,vx:0,vy:0,vz:0,view:'chase',paused:true,pano:false,world:'outdoor'};
+// Library: inspired by the visible first-floor orange columns and book stacks.
+// Science hall: an illustrative interior; no interior survey is available.
+function makePracticeHall(kind){
+ const room=new THREE.Scene();room.background=new THREE.Color('#dce5df');room.add(new THREE.HemisphereLight('#fff8ea','#b6b5aa',2.1));
+ const sun=new THREE.DirectionalLight('#fff4df',1);sun.position.set(-8,22,8);room.add(sun);
+ const wall=material('#e3dfd3'), floor=material(kind==='library'?'#cbb89b':'#d7d4c8'), glass=material('#8caeaf'), dark=material('#647777');
+ box(0,-.3,0,50,.5,82,floor,room);box(-25,9,0,.8,18,82,wall,room);box(25,9,0,.8,18,82,wall,room);box(0,9,-41,50,18,.8,wall,room);box(0,9,41,50,18,.8,wall,room);box(0,18.3,0,50,.6,82,wall,room);
+ for(let z=-34;z<=34;z+=8){box(0,17.7,z,48,.2,.3,material('#c5c2b7'),room);for(let x=-18;x<=18;x+=9)box(x,17.4,z,4,.12,1.2,material('#fff9de'),room)}
+ for(let z=-32;z<=32;z+=10)for(const side of [-1,1])box(side*24.5,11,z,.15,5,7,glass,room);
+ const solid=[];const addSolid=(x,z,w,d,h,mat)=>{box(x,h/2,z,w,h,d,mat,room);solid.push({x,z,w,d,h})};
+ if(kind==='library'){
+  const orange=material('#e66d1c'),wood=material('#a98d6a'),books=[material('#b95943'),material('#dfbd65'),material('#607e84'),material('#d7d2b7')];
+  for(const x of [-11,11])for(const z of [-25,0,25])addSolid(x,z,2.6,2.6,16,orange);
+  for(const x of [-19,19])for(const z of [-22,-8,6,20]){addSolid(x,z,3,9,5,wood);for(let y=1;y<5;y+=1.2)for(let k=-3;k<=3;k++)box(x+(x<0?1.55:-1.55),y,z+k,0.12,.8,.65,books[(k+3)%4],room)}
+  box(0,4,-40.4,16,7,.2,glass,room);box(0,10,-40.3,22,1,.3,orange,room);
+ }else{
+  const brickBand=material('#b76b5b'),table=material('#a99177');
+  for(const side of [-1,1]){box(side*24.5,4,0,.2,5,80,brickBand,room);for(let z=-24;z<=24;z+=16)addSolid(side*18,z,3,7,4,table)}
+  for(const x of [-10,10])for(const z of [-22,0,22])addSolid(x,z,2,2,16,wall);
+  box(0,5,-40.4,18,8,.2,glass,room);for(const x of [-8,0,8])box(x,5,-40.2,.25,8,.2,dark,room);
+ }
+ return {room,solid};
+}
+const libraryHall=makePracticeHall('library'),scienceHall=makePracticeHall('science');
+const hallStart={x:0,y:4.5,z:23,yaw:0};
+const visitPoints=[{world:'indoor',name:'泳健館',target,scene:indoor,start:indoorStart,pano:true},{world:'gym',name:'體育館',target:gymTarget,scene:gymIndoor,start:gymStart,pano:true},{world:'student',name:'學生活動中心',target:studentTarget,scene:studentIndoor,start:studentStart},{world:'library',name:'圖書館',target:libraryTarget,scene:libraryHall.room,start:hallStart,solid:libraryHall.solid},{world:'science',name:'科學館',target:scienceTarget,scene:scienceHall.room,start:hallStart,solid:scienceHall.solid}];
+function nearbyVisit(){return state.world==='outdoor'?visitPoints.find(v=>Math.hypot(state.x-v.target.x,state.z-v.target.z)<v.target.r):null}
+const start={x:17,y:5,z:-238,yaw:Math.PI};const state={...start,vx:0,vy:0,vz:0,view:'chase',paused:true,pano:false,world:'outdoor'};
 let outdoorPosition=null;
 const sticks={left:{x:0,y:0},right:{x:0,y:0}};let lastToast=0,toastTimer;
 const keys=new Set(),padConfig={enabled:false,axes:[...defaultAxes],reverse:[false,false,false,false]};let padReady=false,padIdentity=null,lastAxisUpdate=0,padButtons=[false,false];
@@ -296,7 +351,7 @@ function setupStick(id,value){const el=$(id),knob=el.querySelector('.knob');let 
   el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release);return release}
 const releaseLeft=setupStick('leftStick',sticks.left),releaseRight=setupStick('rightStick',sticks.right);
 function clearControls(){releaseLeft();releaseRight();keys.clear();padReady=false;state.vx=state.vy=state.vz=0}
-function reset(){const home=state.world==='indoor'?indoorStart:state.world==='gym'?gymStart:state.world==='student'?studentStart:start;Object.assign(state,home,{vx:0,vy:0,vz:0});clearControls();camera.position.set(home.x-Math.sin(home.yaw)*5,home.y+5,home.z+Math.cos(home.yaw)*5);toast(state.world==='indoor'?'已回到泳健館起飛點':state.world==='gym'?'已回到體育館起飛點':state.world==='student'?'已回到活動中心起飛點':'已回到操場起飛點')}
+function reset(){const place=visitPoints.find(v=>v.world===state.world),home=place?place.start:start;Object.assign(state,home,{vx:0,vy:0,vz:0});clearControls();camera.position.set(home.x-Math.sin(home.yaw)*5,home.y+5,home.z+Math.cos(home.yaw)*5);toast('已回到'+(place?place.name:'校門')+'起飛點')}
 $('resetButton').onclick=reset;
 $('viewButton').onclick=()=>{state.view=state.view==='chase'?'fpv':'chase';$('viewButton').textContent=state.view==='chase'?'第一人稱':'第三人稱';toast(state.view==='chase'?'第三人稱視角':'第一人稱視角')};
 $('startButton').onclick=()=>{$('overlay').classList.add('hidden');state.paused=false};
@@ -306,11 +361,11 @@ window.addEventListener('blur',()=>{if(!state.paused&&!state.pano){clearControls
 function blocked(x,y,z){return obstacles.some(b=>y<b.h+1.5&&Math.abs(x-b.x)<b.w/2+1.5&&Math.abs(z-b.z)<b.d/2+1.5)}
 const map=$('map').getContext('2d');
 function drawMap(){map.clearRect(0,0,200,190);map.fillStyle='#3b655e';map.fillRect(0,0,200,190);
- if(state.world!=='outdoor'){map.fillStyle='#d0d9cc';map.fillRect(42,12,116,166);map.fillStyle=state.world==='gym'?'#c88f5b':state.world==='student'?'#d5bd9c':'#428fb0';map.fillRect(75,42,50,106);map.strokeStyle='#dbf2f5';if(state.world==='indoor'){for(let x=83;x<125;x+=8){map.beginPath();map.moveTo(x,42);map.lineTo(x,148);map.stroke()}}else if(state.world==='gym'){map.strokeRect(80,47,40,96);map.beginPath();map.moveTo(80,95);map.lineTo(120,95);map.arc(100,95,9,0,Math.PI*2);map.stroke()}else{map.fillStyle='#98756b';for(const pillar of studentPillars){map.beginPath();map.arc(100+pillar.x*2.2,95+pillar.z*2,3,0,Math.PI*2);map.fill()}}let x=100+state.x*2.2,z=95+state.z*2;map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore();return}
- const scale=.43,p=(x,z)=>[100+x*scale,104+z*scale];
-  let [fx,fz]=p(8,0);map.fillStyle='#bd755d';map.beginPath();map.roundRect(fx-18,fz-29,36,58,18);map.fill();map.fillStyle='#87a670';map.beginPath();map.roundRect(fx-13,fz-24,26,48,13);map.fill();
+ if(state.world!=='outdoor'){map.fillStyle='#d0d9cc';map.fillRect(42,12,116,166);map.fillStyle=state.world==='gym'?'#c88f5b':state.world==='student'?'#d5bd9c':state.world==='library'?'#d5b790':state.world==='science'?'#c9c5b7':'#428fb0';map.fillRect(75,42,50,106);map.strokeStyle='#dbf2f5';if(state.world==='indoor'){for(let x=83;x<125;x+=8){map.beginPath();map.moveTo(x,42);map.lineTo(x,148);map.stroke()}}else if(state.world==='gym'){map.strokeRect(80,47,40,96);map.beginPath();map.moveTo(80,95);map.lineTo(120,95);map.arc(100,95,9,0,Math.PI*2);map.stroke()}else if(state.world==='student'){map.fillStyle='#98756b';for(const pillar of studentPillars){map.beginPath();map.arc(100+pillar.x*2.2,95+pillar.z*2,3,0,Math.PI*2);map.fill()}}else{const place=visitPoints.find(v=>v.world===state.world);map.fillStyle='#a17863';for(const b of place?.solid||[])map.fillRect(100+(b.x-b.w/2)*2.2,95+(b.z-b.d/2)*2,b.w*2.2,b.d*2)}let x=100+state.x*2.2,z=95+state.z*2;map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore();return}
+ const scale=.33,p=(x,z)=>[100+x*scale,110+z*scale];
+  let [fx,fz]=p(8,0);map.fillStyle='#bd755d';map.beginPath();map.roundRect(fx-14,fz-22,28,44,14);map.fill();map.fillStyle='#87a670';map.beginPath();map.roundRect(fx-10,fz-18,20,36,10);map.fill();
   map.fillStyle='#a9b9a4';for(const b of obstacles){let[x,z]=p(b.x,b.z);map.fillRect(x-b.w*scale/2,z-b.d*scale/2,b.w*scale,b.d*scale)}
-  for(const point of [target,gymTarget,studentTarget]){let [tx,tz]=p(point.x,point.z);map.fillStyle='#ffcd79';map.beginPath();map.arc(tx,tz,4,0,7);map.fill()}let [x,z]=p(state.x,state.z);map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore()}
+  for(const point of [target,gymTarget,studentTarget,libraryTarget,scienceTarget]){let [tx,tz]=p(point.x,point.z);map.fillStyle='#ffcd79';map.beginPath();map.arc(tx,tz,4,0,7);map.fill()}let [x,z]=p(state.x,state.z);map.save();map.translate(x,z);map.rotate(state.yaw);map.fillStyle='white';map.beginPath();map.moveTo(0,-8);map.lineTo(5,6);map.lineTo(0,4);map.lineTo(-5,6);map.closePath();map.fill();map.restore()}
 let last=performance.now();const look=new THREE.Vector3(),cameraGoal=new THREE.Vector3(),tagWorldPosition=new THREE.Vector3();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;
  const controls=combineInputs(sticks,keyboardValues(),padValues());
@@ -321,22 +376,22 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    const blend=1-Math.exp(-5*dt);state.vx+=(vx-state.vx)*blend;state.vy+=(vy-state.vy)*blend;state.vz+=(vz-state.vz)*blend;
    let rawX=state.x+state.vx*dt,rawZ=state.z+state.vz*dt;
    const rawY=state.y+state.vy*dt;
-   let nx=THREE.MathUtils.clamp(rawX,indoorMode?-21:-165,indoorMode?21:175),nz=THREE.MathUtils.clamp(rawZ,indoorMode?-37:-225,indoorMode?37:115),ny=THREE.MathUtils.clamp(rawY,2,indoorMode?15.5:38);
+   let nx=THREE.MathUtils.clamp(rawX,indoorMode?-21:-225,indoorMode?21:225),nz=THREE.MathUtils.clamp(rawZ,indoorMode?-37:-255,indoorMode?37:155),ny=THREE.MathUtils.clamp(rawY,2,indoorMode?15.5:38);
    if((nx!==rawX||nz!==rawZ||(indoorMode&&ny!==rawY))&&now-lastToast>2000){toast(indoorMode?'已接近館內牆壁、地面或屋頂':'已到達本次練習範圍邊界');lastToast=now}
-   const hitPillar=state.world==='student'&&studentPillars.some(p=>Math.hypot(nx-p.x,nz-p.z)<p.r);
-   if(!hitPillar&&(indoorMode||!blocked(nx,ny,nz))){state.x=nx;state.z=nz;state.y=ny}else{state.vx=state.vz=0;if(now-lastToast>2000){toast(hitPillar?'接近大廳柱子，請調整方向':'接近建築，請調整方向或高度');lastToast=now}}
+   const hall=visitPoints.find(v=>v.world===state.world);const hitPillar=state.world==='student'&&studentPillars.some(p=>Math.hypot(nx-p.x,nz-p.z)<p.r) || !!hall?.solid?.some(b=>ny<b.h+1.2&&Math.abs(nx-b.x)<b.w/2+1.2&&Math.abs(nz-b.z)<b.d/2+1.2);
+   if(!hitPillar&&(indoorMode||!blocked(nx,ny,nz))){state.x=nx;state.z=nz;state.y=ny}else{state.vx=state.vz=0;if(now-lastToast>2000){toast(hitPillar?'接近館內障礙物，請調整方向':'接近建築，請調整方向或高度');lastToast=now}}
  }
  drone.position.set(state.x,state.y,state.z);drone.rotation.y=-state.yaw;drone.visible=state.view==='chase';
  const forward=new THREE.Vector3(Math.sin(state.yaw),0,-Math.cos(state.yaw));
  if(state.view==='chase'){const indoors=state.world!=='outdoor';cameraGoal.set(state.x-forward.x*13,state.y+(indoors?7:5.5),state.z-forward.z*13);look.set(state.x+forward.x*8,state.y+(indoors?0:4.5),state.z+forward.z*8)}else{cameraGoal.set(state.x+forward.x*1.7,state.y+.6,state.z+forward.z*1.7);look.set(state.x+forward.x*30,state.y-1,state.z+forward.z*30)}
  if(state.world!=='outdoor'){cameraGoal.x=THREE.MathUtils.clamp(cameraGoal.x,-23,23);cameraGoal.y=THREE.MathUtils.clamp(cameraGoal.y,1.5,17);cameraGoal.z=THREE.MathUtils.clamp(cameraGoal.z,-39,39)}
- camera.position.lerp(cameraGoal,1-Math.exp(-5*dt));camera.lookAt(look);for(const tag of labels){tag.getWorldPosition(tagWorldPosition);const width=THREE.MathUtils.clamp(camera.position.distanceTo(tagWorldPosition)*.15,3,20);tag.scale.set(width,width/4,1)}renderer.render(state.world==='indoor'?indoor:state.world==='gym'?gymIndoor:state.world==='student'?studentIndoor:scene,camera);
- const nearPool=state.world==='outdoor'&&Math.hypot(state.x-target.x,state.z-target.z)<target.r,nearGym=state.world==='outdoor'&&Math.hypot(state.x-gymTarget.x,state.z-gymTarget.z)<gymTarget.r,nearStudent=state.world==='outdoor'&&Math.hypot(state.x-studentTarget.x,state.z-studentTarget.z)<studentTarget.r;
- $('visitButton').classList.toggle('hidden',!(nearPool||nearGym||nearStudent)||state.pano||state.paused);$('visitButton').textContent=nearStudent?'進入學生活動中心飛行練習':nearGym?'進入體育館飛行練習':'進入泳健館飛行練習';
- $('missionText').textContent=state.world==='indoor'?'泳健館室內飛行練習':state.world==='gym'?'體育館室內飛行練習':state.world==='student'?'活動中心大廳飛行練習':nearStudent?'已抵達活動中心入口':nearGym?'已抵達體育館入口':nearPool?'已抵達泳健館入口':'探索操場與館舍';
+ camera.position.lerp(cameraGoal,1-Math.exp(-5*dt));camera.lookAt(look);for(const tag of labels){tag.getWorldPosition(tagWorldPosition);const width=THREE.MathUtils.clamp(camera.position.distanceTo(tagWorldPosition)*.15,3,20);tag.scale.set(width,width/4,1)}renderer.render(visitPoints.find(v=>v.world===state.world)?.scene||scene,camera);
+ const near=nearbyVisit(),place=visitPoints.find(v=>v.world===state.world);
+ $('visitButton').classList.toggle('hidden',!near||state.pano||state.paused);$('visitButton').textContent=near?'進入'+near.name+'飛行練習':'';
+ $('missionText').textContent=place?place.name+'室內飛行練習':near?'已抵達'+near.name+'入口':'從校門探索校園';
  $('altitude').textContent=state.y.toFixed(1);$('speed').textContent=Math.hypot(state.vx,state.vy,state.vz).toFixed(1);$('heading').textContent=String(Math.round(((state.yaw*180/Math.PI)%360+360)%360)).padStart(3,'0');drawMap();
 }
-camera.position.set(0,13,-54);requestAnimationFrame(frame);
+camera.position.set(start.x,13,start.z-16);requestAnimationFrame(frame);
 
 // A separate renderer is created lazily so the high-resolution panorama is loaded only on demand.
 let panoRenderer,panoCamera,panoScene,panoSphere,panoYaw=0,panoPitch=0,panoDrag=null,panoRenderId;const panoTextures={};
@@ -349,8 +404,8 @@ function openPano(){clearControls();state.pano=true;const world=state.world;cons
  if(panoTextures[world])show(panoTextures[world]);else{panoSphere.material.map=null;panoSphere.material.color.set('#122c34');panoSphere.material.needsUpdate=true;
   new THREE.TextureLoader().load(gym?'./assets/gym-pano.jpg':'./assets/pool.jpg',texture=>{texture.colorSpace=THREE.SRGBColorSpace;const max=panoRenderer.capabilities.maxTextureSize;if(texture.image.width>max){const c=document.createElement('canvas');c.width=max;c.height=Math.floor(max/2);c.getContext('2d').drawImage(texture.image,0,0,c.width,c.height);texture.image=c;texture.needsUpdate=true}panoTextures[world]=texture;show(texture)},undefined,()=>{if(state.pano&&state.world===world)$('panoStatus').textContent='實景載入失敗，請返回後再試。'});
  }panoDraw()}
-function enterIndoor(){const student=Math.hypot(state.x-studentTarget.x,state.z-studentTarget.z)<studentTarget.r,gym=Math.hypot(state.x-gymTarget.x,state.z-gymTarget.z)<gymTarget.r;outdoorPosition={x:state.x,y:state.y,z:state.z,yaw:state.yaw};clearControls();Object.assign(state,student?studentStart:gym?gymStart:indoorStart,{world:student?'student':gym?'gym':'indoor'});(student?studentIndoor:gym?gymIndoor:indoor).add(drone);camera.position.set(0,9.5,36);$('indoorActions').classList.remove('hidden');$('panoButton').classList.toggle('hidden',student);$('mapLabel').textContent=student?'活動中心示意圖':gym?'體育館示意圖':'泳健館示意圖';$('mapCompass').textContent='';$('targetLegend').classList.add('hidden');toast(student?'進入活動中心示意大廳，請留意柱子':'進入館內，請避開牆壁及屋頂')}
-function returnOutdoor(){const name=state.world==='student'?'學生活動中心':state.world==='gym'?'體育館':'泳健館';clearControls();Object.assign(state,outdoorPosition||start,{world:'outdoor'});scene.add(drone);camera.position.set(state.x-Math.sin(state.yaw)*8,state.y+5,state.z+Math.cos(state.yaw)*8);$('indoorActions').classList.add('hidden');$('mapLabel').textContent='校園示意圖';$('mapCompass').textContent='北 ↑';$('targetLegend').classList.remove('hidden');toast('已返回'+name+'戶外')}
+function enterIndoor(){const place=nearbyVisit();if(!place)return;outdoorPosition={x:state.x,y:state.y,z:state.z,yaw:state.yaw};clearControls();Object.assign(state,place.start,{world:place.world});place.scene.add(drone);camera.position.set(0,9.5,36);$('indoorActions').classList.remove('hidden');$('panoButton').classList.toggle('hidden',!place.pano);$('mapLabel').textContent=place.name+'示意圖';$('mapCompass').textContent='';$('targetLegend').classList.add('hidden');toast('進入'+place.name+'示意空間，請留意障礙物')}
+function returnOutdoor(){const name=visitPoints.find(v=>v.world===state.world)?.name||'館舍';clearControls();Object.assign(state,outdoorPosition||start,{world:'outdoor'});scene.add(drone);camera.position.set(state.x-Math.sin(state.yaw)*8,state.y+5,state.z+Math.cos(state.yaw)*8);$('indoorActions').classList.add('hidden');$('mapLabel').textContent='校園示意圖';$('mapCompass').textContent='北 ↑';$('targetLegend').classList.remove('hidden');toast('已返回'+name+'戶外')}
 $('visitButton').onclick=enterIndoor;$('panoButton').onclick=openPano;$('outdoorButton').onclick=returnOutdoor;
 $('closePano').onclick=()=>{state.pano=false;cancelAnimationFrame(panoRenderId);$('panorama').classList.add('hidden');toast('已返回飛行畫面')};
 const panoEl=$('panoScene');panoEl.style.touchAction='none';panoEl.addEventListener('pointerdown',e=>{if(panoDrag)return;panoDrag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:panoYaw,pitch:panoPitch};panoEl.setPointerCapture(e.pointerId)});panoEl.addEventListener('pointermove',e=>{if(!panoDrag||e.pointerId!==panoDrag.id)return;panoYaw=panoDrag.yaw-(e.clientX-panoDrag.x)*.18;panoPitch=THREE.MathUtils.clamp(panoDrag.pitch+(e.clientY-panoDrag.y)*.18,-85,85)});function endPano(e){if(panoDrag&&e.pointerId===panoDrag.id)panoDrag=null}panoEl.addEventListener('pointerup',endPano);panoEl.addEventListener('pointercancel',endPano);panoEl.addEventListener('lostpointercapture',endPano);
