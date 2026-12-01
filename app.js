@@ -98,7 +98,7 @@ for(let z=hallZ-14;z<=hallZ+14;z+=5.6){box(hallX-hallW/2-.35,1.4,z-2.15,.5,2.8,.
 obstacles.push({x:hallX,z:hallZ,w:hallW,d:hallD,h:13});label('大禮堂',hallX,17,hallZ);
 // Gym: dimensional brick upper storey, glazed lower bays, concrete columns,
 // recessed porch and steps follow the user's track-side 360 panorama.
-const texLoader=new THREE.TextureLoader();function photoMaterial(path){const texture=texLoader.load(path);texture.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:texture})}
+const texLoader=new THREE.TextureLoader();
 const gymX=-93,gymZ=-42, gymFace=gymX+19.5;
 const gymBrickTex=texLoader.load('./assets/brick.jpg');gymBrickTex.colorSpace=THREE.SRGBColorSpace;gymBrickTex.wrapS=gymBrickTex.wrapT=THREE.RepeatWrapping;gymBrickTex.repeat.set(3,2);
 const gymBrick=new THREE.MeshStandardMaterial({map:gymBrickTex,color:'#cba18c',roughness:.92}),gymStone=material('#b7b9b0'),gymExteriorWindow=material('#637b7b'),gymDark=material('#425b5d');
@@ -160,16 +160,9 @@ box(-75,8.4,scienceFront-.4,20,.55,.8,facadeStone);
 let audioFront=frontage('視聽館',-62,107,36,25,20,4,brickVariant('#efc2b2'));
 box(-62,3,audioFront-.25,14,6,.35,facadeStone);box(-62,2.7,audioFront-.5,8,5,.18,facadeDoor);
 for(const x of [-67,-62,-57])box(x,3,audioFront-.65,.35,6,.4,facadeFrame);
-function entrancePhoto(x,z,width,height,path){box(x,height/2,z,width,height,.45,facadeStone);const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,height),photoMaterial(path));panel.rotation.y=Math.PI;panel.position.set(x,height/2,z-.26);scene.add(panel)}
 let libFront=frontage('圖書館',-17,108,41,25,28,6,brickVariant('#e5b5a6'));
-entrancePhoto(-17,libFront-.45,23,9,'./assets/library-entrance.jpg');
 box(-17,9.2,libFront-.55,24,.65,1,facadeStone);
-function facadePhoto(x,z,w,h,path){const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),photoMaterial(path));face.rotation.y=Math.PI;face.position.set(x,h/2,z);scene.add(face)}
-facadePhoto(-17,libFront-1,40,28,'./assets/library-facade.jpg');
-facadePhoto(-62,audioFront-1,35,20,'./assets/audiovisual-facade.jpg');
 let duxingFront=frontage('篤行樓',65,160,42,27,30,6,brickVariant('#edc0b2'));
-entrancePhoto(65,duxingFront-.45,15,8,'./assets/duxing-entrance.jpg');
-facadePhoto(65,duxingFront-1,41,30,'./assets/duxing-facade.jpg');
 let adminFront=frontage('行政大樓',-17,165,40,25,30,6,brickVariant('#daa99d'));
 box(-17,4.5,adminFront-.3,25,9,.65,facadeStone);archedOpening(-17,adminFront-.7,0,15,7,facadeFrame);
 box(-17,9.2,adminFront-.55,26,.6,1,facadeStone);
@@ -222,8 +215,41 @@ building('文薈樓',-176,165,34,25,22,brickVariant('#d9ab98'));
 building('第一宿舍',-175,100,25,30,22,brickVariant('#d8b3a0'));
 building('第二宿舍',-176,18,25,29,22,brickVariant('#d4aa96'));
 building('藝術館',-178,-36,27,28,22,brickVariant('#d4ac9e'));
-const artFacade=new THREE.Mesh(new THREE.PlaneGeometry(27,22),photoMaterial('./assets/art-facade.jpg'));artFacade.position.set(-164.35,11,-36);artFacade.rotation.y=Math.PI/2;scene.add(artFacade);
-box(-76,11,215,6,22,6,gateBrick);box(-76,23,215,8,2,8,gateStone);label('鐘樓',-76,28,215);obstacles.push({x:-76,z:215,w:6,d:6,h:24});
+// Bell tower modelled from the supplied panorama: brick piers on stone bases,
+// a pale semicircular arch, projecting cornice, an open belfry and gabled roof.
+// The collision box remains conservative: the arch is a visual landmark.
+const bellX=-76,bellZ=215,bellRoof=material('#565f5c'),bellStone=material('#b2b5af');
+const bellLightStone=material('#d2d0c4'),bellShadow=material('#46534e'),bellBronze=material('#7b6b46',{metalness:.45,roughness:.55});
+box(bellX,.2,bellZ,9,.4,7,bellStone);
+for(const dx of [-3.25,3.25]){
+ box(bellX+dx,3.65,bellZ,1.8,7.3,5.4,gateBrick);
+ box(bellX+dx,1.05,bellZ,1.95,2.1,5.7,bellStone);
+ for(const y of [.5,1,1.5])box(bellX+dx,y,bellZ-2.87,1.97,.07,.08,bellLightStone);
+}
+// Deep arch frames on both sides, with stone voussoir joints around the curve.
+for(const side of [-1,1]){
+ const faceZ=bellZ+side*2.78;
+ const opening=new THREE.Mesh(new THREE.RingGeometry(2.35,3.05,40,1,0,Math.PI),new THREE.MeshStandardMaterial({color:'#d1cec2',roughness:.9,side:THREE.DoubleSide}));
+ opening.position.set(bellX,4.1,faceZ);scene.add(opening);
+ for(const dx of [-2.7,2.7])box(bellX+dx,2.1,faceZ,.7,4.2,.2,bellLightStone);
+ for(let a=0;a<=Math.PI;a+=Math.PI/12){const seam=box(bellX+2.7*Math.cos(a),4.1+2.7*Math.sin(a),faceZ+side*.13,.65,.06,.08,bellStone);seam.rotation.z=a}
+}
+box(bellX,7.35,bellZ,8.2,.45,6,bellStone);box(bellX,7.7,bellZ,8.8,.26,6.5,bellLightStone);
+// Recessed, open upper bell chamber with brick posts and a bronze bell.
+for(const dx of [-2.8,2.8])for(const dz of [-2,2])box(bellX+dx,9.4,bellZ+dz,.9,3.3,.9,gateBrick);
+box(bellX,8.25,bellZ,6.7,.22,4.7,bellShadow);
+box(bellX,11.15,bellZ,7.4,.5,5.3,bellStone);
+const bellBody=new THREE.Mesh(new THREE.CylinderGeometry(.48,.9,1.45,20,1),bellBronze);bellBody.position.set(bellX,9.6,bellZ);scene.add(bellBody);
+const bellLip=new THREE.Mesh(new THREE.TorusGeometry(.88,.1,8,24),bellBronze);bellLip.rotation.x=Math.PI/2;bellLip.position.set(bellX,8.9,bellZ);scene.add(bellLip);
+const bellClapper=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),bellShadow);bellClapper.position.set(bellX,8.7,bellZ);scene.add(bellClapper);
+box(bellX,10.55,bellZ,2.3,.25,.3,bellShadow);box(bellX,10.2,bellZ,.16,.7,.16,bellShadow);
+// Triangular brick gables and overhanging grey pitched roof.
+const gableShape=new THREE.Shape();gableShape.moveTo(-4,0);gableShape.lineTo(0,1.65);gableShape.lineTo(4,0);gableShape.closePath();
+for(const side of [-1,1]){const gable=new THREE.Mesh(new THREE.ShapeGeometry(gableShape),new THREE.MeshStandardMaterial({color:'#a95f4a',side:THREE.DoubleSide,roughness:.9}));gable.position.set(bellX,11.4,bellZ+side*2.55);scene.add(gable);
+ const plaque=new THREE.Mesh(new THREE.CircleGeometry(.5,20),new THREE.MeshStandardMaterial({color:'#ded9ca',side:THREE.DoubleSide}));plaque.position.set(bellX,12.15,bellZ+side*2.58);scene.add(plaque)}
+for(const side of [-1,1]){const roof=box(bellX+side*2.05,12.45,bellZ,4.55,.28,6.2,bellRoof);roof.rotation.z=-side*.39;const edge=box(bellX+side*2.05,12.47,bellZ-3.1,4.55,.14,.16,bellLightStone);edge.rotation.z=-side*.39}
+for(let step=0;step<4;step++)box(bellX,.12+step*.18,bellZ-4.5+step*.45,9-step*.45,.2,1.2,bellStone);
+label('鐘樓',bellX,16,bellZ);obstacles.push({x:bellX,z:bellZ,w:8.8,d:6.5,h:13.5});
 plane(-52,207,32,27,material('#c4b6a2'),.025);label('阿波羅廣場',-52,6,207);
 // Sakura Plaza parking between Duxing Building and the auditorium.
 plane(65,101,43,72,material('#858b85'),.035);
@@ -238,6 +264,122 @@ for(const side of [-1,1])for(let z=72;z<=128;z+=8){
 for(let z=70;z<=132;z+=9)box(65,.13,z,.16,.1,4,material('#e9e9d9'));
 for(const [x,z] of [[45,67],[85,67],[45,135],[85,135]]){tree(x,z,.7);for(const [dx,dy,dz] of [[0,7,0],[-1,6,1],[1,6,-1]]){const flower=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),material('#e5b9bc'));flower.position.set(x+dx,dy,z+dz);scene.add(flower)}}
 label('櫻花廣場停車場',65,7,101);
+// Exterior details are deliberately light: repeated trim uses instancing to
+// retain tablet performance. Positions are approximate rather than surveyed.
+const detailStone=material('#c9c7bb'), detailGlass=material('#526e73'), detailDark=material('#344c50');
+const detailMetal=material('#a2aaa4'),detailBrick=brickVariant('#d5a091'),detailWhite=material('#e2dfd1');
+const detailBatches=new Map();
+function detailBox(x,y,z,w,h,d,mat){if(!detailBatches.has(mat))detailBatches.set(mat,[]);detailBatches.get(mat).push([x,y,z,w,h,d])}
+function detailFlush(){const geometry=new THREE.BoxGeometry(1,1,1),matrix=new THREE.Object3D();for(const [mat,items] of detailBatches){const mesh=new THREE.InstancedMesh(geometry,mat,items.length);items.forEach(([x,y,z,w,h,d],i)=>{matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.updateMatrix();mesh.setMatrixAt(i,matrix.matrix)});mesh.instanceMatrix.needsUpdate=true;scene.add(mesh)}}
+// End walls of the campus blocks gain window reveals, mullions and cornices.
+// Unlike the original boxes, the ends remain legible during a circuit flight.
+function endWallDetails(x,z,w,d,h,floors){
+ for(const side of [-1,1]){
+  const wall=x+side*(w/2+.17);
+  detailBox(wall,h+.1,z,.38,.5,d+1,detailStone);
+  for(let f=0;f<floors;f++){
+   const y=3.3+f*(h-5)/floors;
+   detailBox(wall,y-1.3,z,.32,.18,d-.7,detailStone);
+   for(let dz=-d/2+3;dz<d/2-1;dz+=5){
+    detailBox(wall+side*.1,y,z+dz,.18,2.05,3.5,detailGlass);
+    detailBox(wall+side*.21,y,z+dz,.13,2.1,.13,detailMetal);
+    detailBox(wall+side*.21,y-1.03,z+dz,.13,.13,3.7,detailMetal);
+   }
+  }
+ }
+}
+for(const b of [[-75,165,37,24,23,5],[-62,107,36,25,20,4],[-17,108,41,25,28,6],[65,160,42,27,30,6],[-17,165,40,25,30,6],[-150,55,30,25,25,5],[100,218,50,24,19,4],[-120,211,38,24,23,5],[-133,165,38,25,24,5],[-176,165,34,25,22,5],[-175,100,25,30,22,5],[-176,18,25,29,22,5],[-19,-104,70,20,22,5]])endWallDetails(...b);
+// The four previous full-building photographs are no longer used as facade
+// textures. Their shapes are interpreted as geometry from the reference photos.
+// Library: shallow bowed red-brick upper frontage and horizontal recessed glass.
+detailBox(-17,18.3,libFront-.4,40,19,.5,detailBrick);
+for(let k=-4;k<=4;k++){
+ const x=-17+k*4.25, bow=1.8*(1-(k/4.6)**2),z=libFront-.75-bow;
+ detailBox(x,18.5,z,4.45,18.8,.4,detailBrick);
+ for(const y of [11.5,15,18.5,22,25.5]){
+  detailBox(x,y,z-.25,4.1,1.35,.18,detailDark);
+  detailBox(x,y,z-.36,4.0,1.12,.14,detailGlass);
+  detailBox(x,y,z-.46,.12,1.15,.1,detailMetal);
+  detailBox(x,y+1,z-.48,4.2,.2,.35,detailStone);
+ }
+}
+// Pale entrance arch is represented as a deep, legible portal with columns.
+detailBox(-17,4.2,libFront-.6,23,8.4,.55,detailStone);
+detailBox(-17,3.25,libFront-1.02,16,5.7,.22,detailDark);
+for(const x of [-23,-20,-17,-14,-11])detailBox(x,3.3,libFront-1.18,.14,5.6,.18,detailMetal);
+detailBox(-17,6.4,libFront-1.1,17.3,.35,.45,detailWhite);
+// Duxing: broad brick courses and uninterrupted windows, plus the framed
+// double-height grey entry seen in the supplied panorama.
+detailBox(65,19.3,duxingFront-.4,41,21,.45,detailBrick);
+for(const y of [11,15,19,23,27]){
+ detailBox(65,y,duxingFront-.7,37,1.6,.18,detailGlass);
+ for(let x=47;x<=83;x+=3)detailBox(x,y,duxingFront-.84,.14,1.65,.12,detailMetal);
+ detailBox(65,y+1.1,duxingFront-.85,38,.25,.3,detailBrick);
+}
+detailBox(65,4.7,duxingFront-.65,15.5,9.4,.55,detailStone);
+detailBox(65,4,duxingFront-1,12,7.5,.25,detailDark);
+for(const x of [61,65,69])detailBox(x,3.6,duxingFront-1.2,.13,6.8,.15,detailMetal);
+// Audio building: alternating brick balcony bands and open, shaded corridors.
+detailBox(-62,10,audioFront-.35,35,20,.42,detailBrick);
+for(const y of [6,10.2,14.4,18.2]){
+ detailBox(-62,y,audioFront-.62,33,2.2,.15,detailDark);
+ detailBox(-62,y+.95,audioFront-.75,33,.22,.28,detailWhite);
+ detailBox(-62,y-1,audioFront-.75,33,.45,.35,detailBrick);
+ for(const x of [-76,-69,-62,-55,-48])detailBox(x,y,audioFront-.85,.32,2.3,.32,detailStone);
+}
+detailBox(-62,2.5,audioFront-.7,10,4.8,.2,detailGlass);
+// Art building: red brick wings and a projecting segmented glass curtain wall.
+const artModelFace=-164.3;
+detailBox(artModelFace+.05,15,-36,.35,13.8,26,detailBrick);
+for(let k=-5;k<=5;k++){
+ const z=-36+k*2, bow=1.35*(1-(k/5.5)**2), x=artModelFace+.35+bow;
+ detailBox(x,15,z,.22,12,1.94,detailGlass);
+ detailBox(x+.18,15,z-.98,.17,12,.12,detailMetal);
+ for(const y of [9.1,11.4,13.7,16,18.3,20.7])detailBox(x+.18,y,z,.16,.13,2,detailMetal);
+}
+detailBox(artModelFace+.25,4,-36,.28,7.6,20,detailDark);
+// Art building has its own curtain-wall treatment above.
+// Library: the geometry gains a shallow porch,
+// stair treads, handrails and stepped parapet that provide depth from an angle.
+for(let i=0;i<4;i++)detailBox(-17,.15+i*.2,libFront-3.1+i*.48,23-i*.6,.22,1.1,detailStone);
+for(const x of [-28,-6]){detailBox(x,2.6,libFront-2.1,.24,5.2,.24,detailStone);detailBox(x,5.3,libFront-1.6,.28,.28,3.2,detailStone)}
+detailBox(-17,9.4,libFront-1.6,23,.45,2.2,detailStone);
+for(const x of [-26,-8]){detailBox(x,1.1,libFront-3.6,.1,2.1,.1,detailMetal);detailBox(x,2.1,libFront-2.4,.1,.1,2.5,detailMetal)}
+// Long bands, glass mullions and framed elevated entry evoke the photographed
+// Duxing front and its raised entrance.
+for(let i=0;i<4;i++)detailBox(65,.15+i*.18,duxingFront-2.8+i*.42,17-i*.5,.2,1.1,detailStone);
+for(const x of [57.8,72.2])detailBox(x,4.5,duxingFront-1.3,.7,9,1.2,detailStone);
+detailBox(65,9,duxingFront-1.2,15.3,.55,1.4,detailStone);
+// Science and administration: entrances, glazing divisions and canopies.
+for(const [x,z,width] of [[-75,scienceFront,19],[-17,adminFront,25]]){
+ for(let i=0;i<3;i++)detailBox(x,.12+i*.2,z-2.4+i*.45,width-i*.5,.23,1.1,detailStone);
+ for(const dx of [-width*.43,width*.43])detailBox(x+dx,3.8,z-1.5,.65,7.6,.65,detailStone);
+ detailBox(x,7.8,z-1.1,width,.6,2.6,detailStone);
+}
+// Audio building: recessed dark bands and light balcony edges based on the
+// provided courtyard photograph.
+for(let f=1;f<=3;f++){const y=f*4.6;detailBox(-62,y,audioFront-1.12,34,.28,.35,detailWhite)}
+for(const x of [-78,-70,-54,-46])detailBox(x,10,audioFront-1.15,.35,18,.35,detailBrick);
+// Activity centre has a visible side entrance at its marker, so add a canopy,
+// paired columns, doors and steps on that side as well as the existing frontage.
+detailBox(studentX+16.1,7,studentZ,3,.65,14,detailStone);
+for(const z of [studentZ-6,studentZ+6])detailBox(studentX+17.2,3.5,z,.65,7,.65,detailStone);
+detailBox(studentX+15.25,3.4,studentZ,.2,6.5,9,detailDark);
+for(let z=studentZ-4;z<=studentZ+4;z+=2)detailBox(studentX+15.45,3.4,z,.14,6.5,.14,detailMetal);
+for(let i=0;i<3;i++)detailBox(studentX+17.5-i*.4,.12+i*.2,studentZ,1,.23,14-i*.5,detailStone);
+// Distinct entrances and roof bands for perimeter buildings with limited visual
+// evidence. These remain illustrative rather than claims of exact construction.
+function entryOnFront(x,z,w,d,h){const front=z-d/2;detailBox(x,5.2,front-1,w*.48,.55,2.4,detailStone);detailBox(x,2.6,front-.3,w*.31,5,.2,detailDark);for(const dx of [-w*.2,w*.2])detailBox(x+dx,2.6,front-1.7,.55,5.2,.55,detailStone);for(let i=0;i<3;i++)detailBox(x,.12+i*.2,front-2.7+i*.4,w*.52-i*.5,.22,1,detailStone);detailBox(x,h-.7,z,w+1,.3,d+1,detailStone)}
+for(const b of [[100,218,50,24,19],[-120,211,38,24,23],[-133,165,38,25,24],[-176,165,34,25,22],[-175,100,25,30,22],[-176,18,25,29,22]])entryOnFront(...b);
+// Art building: curved glass canopy, round entrance columns and
+// broad stairs, interpreted from the panorama.
+const artFace=-164.3;
+detailBox(artFace+1.5,8,-36,3,.65,20,detailStone);
+for(const z of [-43,-36,-29]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.52,.62,7.7,12),detailStone);c.position.set(artFace+2.3,3.85,z);scene.add(c)}
+for(let i=0;i<4;i++)detailBox(artFace+3.2-i*.45,.14+i*.2,-36,1.1,.22,22-i*.7,detailStone);
+for(let z=-47;z<=-25;z+=2.2)detailBox(artFace+.18,15,z,.24,10,.12,detailMetal);
+for(const y of [10.5,13,15.5,18,20.5])detailBox(artFace+.2,y,-36,.25,.12,23,detailMetal);
+detailFlush();
 // Entrance markers use the same visual language and proximity interaction as existing halls.
 function entranceMarker(name, point){const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6,48),new THREE.MeshBasicMaterial({color:'#f7d782',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(point.x,.16,point.z);scene.add(ring);const beacon=new THREE.Mesh(new THREE.TorusGeometry(2.7,.12,8,36),new THREE.MeshBasicMaterial({color:'#ffe69a'}));beacon.position.set(point.x,8,point.z);scene.add(beacon);label(name+'入口',point.x,13,point.z)}
 const libraryTarget={x:-17,z:80,r:10},scienceTarget={x:-75,z:140,r:10};
