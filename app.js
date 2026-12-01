@@ -38,12 +38,24 @@ function drawTrack(grassImage){
 }
 drawTrack();const fieldGrass=new Image();fieldGrass.onload=()=>drawTrack(fieldGrass);fieldGrass.src='./assets/grass.jpg';
 plane(-8,0,84,132,new THREE.MeshBasicMaterial({map:fieldTexture}),.02);
-// Blue outdoor courts, fencing and lighting beside the athletics track.
-const courtsCanvas=document.createElement('canvas');courtsCanvas.width=512;courtsCanvas.height=768;const cc=courtsCanvas.getContext('2d');cc.fillStyle='#63a9be';cc.fillRect(0,0,512,768);cc.strokeStyle='#f8f7e8';cc.lineWidth=4;
-for(let y=0;y<768;y+=384){cc.strokeRect(28,y+22,456,340);cc.beginPath();cc.moveTo(28,y+192);cc.lineTo(484,y+192);cc.arc(256,y+192,46,0,Math.PI*2);cc.stroke();cc.strokeRect(150,y+22,212,68);cc.strokeRect(150,y+294,212,68)}
+// Basketball and volleyball courts: approximate proportions, based on the
+// blue courts, green aprons and white equipment in the field panoramas.
+const courtsCanvas=document.createElement('canvas');courtsCanvas.width=768;courtsCanvas.height=1280;const cc=courtsCanvas.getContext('2d');
+cc.fillStyle='#9cc6a2';cc.fillRect(0,0,768,1280);cc.fillStyle='#64b5d2';cc.fillRect(32,25,704,592);cc.fillStyle='#61aecb';cc.fillRect(32,663,704,592);
+cc.strokeStyle='#f8f7ea';cc.lineWidth=5;cc.strokeRect(76,62,616,518);cc.beginPath();cc.moveTo(76,321);cc.lineTo(692,321);cc.arc(384,321,57,0,Math.PI*2);cc.stroke();
+for(const y of [62,580]){cc.strokeRect(265,y===62?y:y-120,238,120);cc.beginPath();cc.arc(384,y===62?y+120:y-120,65,0,Math.PI);cc.stroke()}
+cc.fillStyle='#d88974';cc.beginPath();cc.arc(384,321,52,0,Math.PI*2);cc.fill();
+cc.strokeRect(108,724,552,470);cc.beginPath();cc.moveTo(108,959);cc.lineTo(660,959);cc.moveTo(108,860);cc.lineTo(660,860);cc.moveTo(108,1058);cc.lineTo(660,1058);cc.stroke();
 const courtsTex=new THREE.CanvasTexture(courtsCanvas);courtsTex.colorSpace=THREE.SRGBColorSpace;plane(-67,3,27,46,new THREE.MeshBasicMaterial({map:courtsTex}),.05);
-const rail=material('#66807c');for(let z=-20;z<=26;z+=5){for(let x of [-81,-53])box(x,1.7,z,.14,3.4,.14,rail)}for(let x of [-81,-53])box(x,3.2,3,.14,.14,46,rail);
-for(let z of [-16,3,22]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.3,.45,15,8),material('#717d7d'));pole.position.set(-83,7.5,z);scene.add(pole);box(-83,15.2,z,2.8,.5,1.4,material('#e1ded4'))}
+const rail=material('#66807c'),courtWhite=material('#e8ece4'),courtBlue=material('#355d9c'),courtRed=material('#d0523f');
+for(let z=-20;z<=26;z+=5){for(let x of [-81,-53])box(x,1.7,z,.14,3.4,.14,rail)}for(let x of [-81,-53])box(x,3.2,3,.14,.14,46,rail);
+for(let z of [-16,3,22]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.27,15,8),material('#717d7d'));pole.position.set(-83,7.5,z);scene.add(pole);box(-83,15.2,z,2.8,.5,1.4,material('#e1ded4'))}
+// Uprights, white backboards and red hoops remain distinct geometry.
+for(const z of [-18,2]){box(-67,2.3,z,.45,4.6,.45,courtBlue);box(-67,4.6,z+(z<0?1:-1),.18,.18,2,courtWhite);box(-67,5.2,z+(z<0?2:-2),3.3,2,.18,courtWhite);box(-67,5.25,z+(z<0?2.12:-2.12),1.15,.75,.05,courtRed);const hoop=new THREE.Mesh(new THREE.TorusGeometry(.48,.05,6,20),courtRed);hoop.rotation.x=Math.PI/2;hoop.position.set(-67,4.45,z+(z<0?2.8:-2.8));scene.add(hoop)}
+// Volleyball posts, net and upper tape.
+for(const x of [-79,-55])box(x,2.1,14.5,.18,4.2,.18,courtBlue);
+const netMat=new THREE.MeshBasicMaterial({color:'#e7eee5',transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});box(-67,2.45,14.5,24,2.3,.08,netMat);box(-67,3.65,14.5,24,.12,.12,courtWhite);
+for(let x=-78;x<=-56;x+=2)box(x,2.45,14.5,.05,2.3,.1,courtWhite);
 const obstacles=[], labels=[];
 function label(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#193e40';g.beginPath();g.roundRect(0,0,512,128,18);g.fill();g.fillStyle='#fff';g.font='bold 60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,67);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:true}));s.position.set(x,y,z);s.scale.set(20,5,1);scene.add(s);labels.push(s)}
 function building(name,x,z,w,d,h,base=brick){
@@ -61,6 +73,13 @@ for(let z=-23;z<=-1;z+=2.4)box(55.05,12,z,.55,11,.45,cream);
 for(let z=-23;z<=-1;z+=5.5)box(55,5.5,z,.8,7,.8,cream);
 box(55,9,-12,1,1,26,cream);box(70,18.3,-12,30,.7,29,cream);
 box(84,9,2.7,4,17,2,material('#a7c3bd'));for(let y=2;y<18;y+=2)box(84,y,1.6,4,.12,.15,cream);
+// Track-side two-storey frontage and railings on the creative hall.
+const creativeGlass=material('#536c6e'),creativeShadow=material('#596461');
+box(54.88,5.2,-12,.12,7,23,creativeShadow);box(54.75,11.8,-12,.14,8,23,creativeGlass);
+for(let z=-23;z<=-1;z+=3.1){box(54.55,11.8,z,.45,8.2,.45,cream);box(54.48,5.1,z,.45,7.2,.4,cream)}
+for(const y of [2.2,6.6,8.5,16.3])box(54.42,y,-12,.3,.32,24,cream);
+for(let z=-23;z<=-1;z+=1.5)box(53.98,5,z,.08,1.7,.08,material('#c9d0c7'));box(53.98,5.85,-12,.1,.12,24,material('#c9d0c7'));
+box(54.25,.55,-12,2,.8,27,material('#b7b5a9'));
 obstacles.push({x:70,z:-12,w:29,d:28,h:19});label('創意館',70,23,-12);
 const hallX=69,hallZ=32,hallW=24,hallD=36;
 box(hallX,3.9,hallZ,hallW,7.8,hallD,material('#a55d4e'));
@@ -73,20 +92,39 @@ for(let z=hallZ-14;z<=hallZ+14;z+=5.6){
  const rimArch=new THREE.Mesh(new THREE.RingGeometry(archWidth,archWidth+.22,24,1,0,Math.PI),new THREE.MeshBasicMaterial({color:'#c6bdad',side:THREE.DoubleSide}));rimArch.rotation.y=-Math.PI/2;rimArch.position.set(faceX-.08,4.1,z);scene.add(rimArch);
  box(faceX-.08,2.35,z-archWidth,.2,3.5,.22,cream);box(faceX-.08,2.35,z+archWidth,.2,3.5,.22,cream);
 }
+for(let z=hallZ-17;z<=hallZ+17;z+=2.5){for(const side of [-1,1]){const seam=box(hallX+side*6,10.37,z,13.7,.045,.07,material('#777a72'));seam.rotation.z=side*-.38}}
+box(hallX,11.35,hallZ,.35,.45,hallD+2,material('#777a72'));box(hallX-hallW/2-.45,.25,hallZ,3,.5,hallD+2,material('#b6b3a7'));
+for(let z=hallZ-14;z<=hallZ+14;z+=5.6){box(hallX-hallW/2-.35,1.4,z-2.15,.5,2.8,.4,material('#c1b7a6'));box(hallX-hallW/2-.35,1.4,z+2.15,.5,2.8,.4,material('#c1b7a6'))}
 obstacles.push({x:hallX,z:hallZ,w:hallW,d:hallD,h:13});label('大禮堂',hallX,17,hallZ);
-// Gym facade uses the user's track-side panorama; its depth remains a simple 3D approximation.
+// Gym: dimensional brick upper storey, glazed lower bays, concrete columns,
+// recessed porch and steps follow the user's track-side 360 panorama.
 const texLoader=new THREE.TextureLoader();function photoMaterial(path){const texture=texLoader.load(path);texture.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:texture})}
-const gymX=-93,gymZ=-42;box(gymX,11.5,gymZ,39,23,53,material('#a96049'));box(gymX,23.4,gymZ,40,.8,54,material('#b8b9b2'));
-const gymFront=new THREE.Mesh(new THREE.PlaneGeometry(53,23),photoMaterial('./assets/gym-facade.jpg'));gymFront.position.set(gymX+19.6,11.5,gymZ);gymFront.rotation.y=Math.PI/2;scene.add(gymFront);
-for(let z=-66;z<=-18;z+=8){box(gymX+19.2,2,z,.8,4,1,material('#a3a6a0'))}obstacles.push({x:gymX,z:gymZ,w:39,d:53,h:23});label('體育館',gymX,28,gymZ);
+const gymX=-93,gymZ=-42, gymFace=gymX+19.5;
+const gymBrickTex=texLoader.load('./assets/brick.jpg');gymBrickTex.colorSpace=THREE.SRGBColorSpace;gymBrickTex.wrapS=gymBrickTex.wrapT=THREE.RepeatWrapping;gymBrickTex.repeat.set(3,2);
+const gymBrick=new THREE.MeshStandardMaterial({map:gymBrickTex,color:'#cba18c',roughness:.92}),gymStone=material('#b7b9b0'),gymExteriorWindow=material('#637b7b'),gymDark=material('#425b5d');
+box(gymX,11.5,gymZ,39,23,53,gymBrick);box(gymX,23.4,gymZ,40,.8,54,material('#b8b9b2'));
+// Concrete lower facade with glazed bays and thin window frames.
+box(gymFace+.04,8.2,gymZ,.22,14,50,gymStone);
+for(let z=-65;z<=-19;z+=5.75){box(gymFace+.2,4.2,z,.16,6.2,4.35,gymExteriorWindow);box(gymFace+.2,10.1,z,.16,3.5,4.35,gymExteriorWindow);box(gymFace+.36,7.4,z,.25,14.8,.65,gymStone);for(let dz=-1.5;dz<=1.5;dz+=1.5)box(gymFace+.3,5,z+dz,.08,9,.1,gymStone);box(gymFace+.32,5.6,z,.1,.14,4.4,gymStone)}
+for(const y of [1,7.5,12,15.2])box(gymFace+.38,y,gymZ,.32,.45,51,gymStone);
+for(let z=-66;z<=-18;z+=3.2){box(gymFace+.14,19.4,z,.16,2.3,2.25,gymDark);box(gymFace+.25,19.4,z,.15,2.45,.13,gymStone);box(gymFace+.25,18.1,z,.18,.16,2.5,gymStone)}
+// Entrance porch projects from the wall; collision volume remains the building's original footprint.
+box(gymFace+2.8,10,-42,6,1,16,gymStone);for(const z of [-49,-35])box(gymFace+5.2,5,z,1,10,1,gymStone);
+box(gymFace+.5,4,-42,.25,7,7,gymDark);for(const z of [-44,-42,-40])box(gymFace+.7,4,z,.2,7,.16,gymStone);
+for(let i=0;i<4;i++)box(gymFace+4-i*.9,.18+i*.32,-42,1.05,.35,18+i*2,gymStone);
+for(const side of [-1,1])for(let x=gymX-15;x<gymX+16;x+=5){for(const y of [5,10,19])box(x,y,gymZ+side*26.6,3,2,.16,gymExteriorWindow)}
+obstacles.push({x:gymX,z:gymZ,w:39,d:53,h:23});label('體育館',gymX,28,gymZ);
 building('明德樓',-19,-104,70,20,22,material('#c18b73'));
 // The sports centre is a long red-brick hall with horizontal sunshade slats.
 const poolX=79,poolZ=-74;
 box(poolX,8,poolZ,30,16,58,material('#a7553d'));box(poolX,16.4,poolZ,31,.8,59,material('#726f61'));
-const poolFront=new THREE.Mesh(new THREE.PlaneGeometry(58,15),photoMaterial('./assets/pool-facade.jpg'));poolFront.rotation.y=-Math.PI/2;poolFront.position.set(poolX-15.1,7.7,poolZ);scene.add(poolFront);
+const poolDark=material('#394d4b'),poolGlass=material('#67827d'),poolConcrete=material('#b8b9a9');
+box(poolX-15.12,8,poolZ,.12,14.7,57,poolDark);
+for(let z=poolZ-26;z<=poolZ+26;z+=5.8){box(poolX-15.3,3.9,z,.15,5.3,4.6,poolGlass);box(poolX-15.52,3.9,z,.14,5.4,.14,poolConcrete);box(poolX-15.5,4,z,.15,.13,4.6,poolConcrete)}
+box(poolX-15.75,.8,poolZ,1,1.6,58,poolConcrete);for(let z=poolZ-26;z<=poolZ+26;z+=2){const hedge=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),material('#82a24a'));hedge.scale.set(.8,.65,1.25);hedge.position.set(poolX-16.2,1.8,z);scene.add(hedge)}
 // Side and rear faces keep the same brick columns, lower glazing and upper louvres.
 for(const side of [-1,1]){const x=poolX+side*15.1;for(let z=poolZ-27;z<=poolZ+27;z+=6){box(x,8,z,.6,16,.9,material('#a6583d'))}for(let y=7.5;y<15.2;y+=.65)box(x,y,poolZ,.25,.16,58,material('#7d4b34'))}
-box(poolX-19,5,poolZ-21,8,.8,14,material('#9d9d96'));box(poolX-22.5,2.5,poolZ-26,.8,5,2,material('#9d9d96'));
+box(poolX-19,5,poolZ-21,8,.8,14,material('#9d9d96'));for(const z of [poolZ-26,poolZ-16])box(poolX-22,2.5,z,.65,5,.65,poolConcrete);box(poolX-22.5,2.5,poolZ-26,.8,5,2,material('#9d9d96'));
 obstacles.push({x:poolX,z:poolZ,w:30,d:58,h:17});label('泳健館',poolX,23,poolZ);
 
 // Track-facing facades are approximate 3D structures, informed by the supplied
@@ -189,7 +227,14 @@ box(-76,11,215,6,22,6,gateBrick);box(-76,23,215,8,2,8,gateStone);label('鐘樓',
 plane(-52,207,32,27,material('#c4b6a2'),.025);label('阿波羅廣場',-52,6,207);
 // Sakura Plaza parking between Duxing Building and the auditorium.
 plane(65,101,43,72,material('#858b85'),.035);
-for(const side of [-1,1])for(let z=72;z<=128;z+=8){box(65+side*16,.12,z,8,.08,.15,material('#e9e9d9'));const car=box(65+side*16,.85,z+3,5,1.5,3.3,material((Math.round(z/8)+side)%2?'#aeb7b5':'#536b74'));box(car.position.x,1.7,z+3,2.8,.75,2.8,material('#6b858b'));obstacles.push({x:car.position.x,z:z+3,w:5,d:3.3,h:2.2})}
+const parkingLine=material('#eeeeDF'), carPaints=[material('#d9dbd5'),material('#758990'),material('#a6a8a5'),material('#4e6870')],carGlass=material('#62777a'),tire=material('#303a3b');
+for(const side of [-1,1])for(let z=72;z<=128;z+=8){
+ const x=65+side*16,cz=z+3;box(x,.12,z,8,.08,.15,parkingLine);
+ box(x,.82,cz,5,1.2,3.2,carPaints[(Math.round(z/8)+(side+1))%4]);box(x,1.58,cz,2.9,.75,2.85,carGlass);
+ for(const dx of [-1.6,1.6])for(const dz of [-1.65,1.65]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.35,12),tire);wheel.rotation.x=Math.PI/2;wheel.position.set(x+dx,.55,cz+dz);scene.add(wheel)}
+ box(x+2.48,.9,cz,.05,.3,2.3,material('#f1e6c2'));box(x-2.48,.9,cz,.05,.3,2.3,material('#c66f5a'));
+ obstacles.push({x,z:cz,w:5,d:3.3,h:2.2});
+}
 for(let z=70;z<=132;z+=9)box(65,.13,z,.16,.1,4,material('#e9e9d9'));
 for(const [x,z] of [[45,67],[85,67],[45,135],[85,135]]){tree(x,z,.7);for(const [dx,dy,dz] of [[0,7,0],[-1,6,1],[1,6,-1]]){const flower=new THREE.Mesh(new THREE.SphereGeometry(1.3,8,6),material('#e5b9bc'));flower.position.set(x+dx,dy,z+dz);scene.add(flower)}}
 label('櫻花廣場停車場',65,7,101);
